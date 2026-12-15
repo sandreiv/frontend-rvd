@@ -226,13 +226,15 @@ export class AlterationContractModalityDetail {
   readonly careerProfessorsResource = rxResource({
     params: () => {
       const idCarga = this.coordination().idCarga;
-      if (idCarga == null) {
+      const idPeriodoUniversitario = this.coordination().idPeriodoUniversidad;
+
+      if (idCarga == null || idPeriodoUniversitario == null) {
         return undefined;
       }
-      return { idCarga, refreshKey: this.refreshKey() };
+      return { idCarga, idPeriodoUniversitario, refreshKey: this.refreshKey() };
     },
     stream: ({ params }) =>
-      this.coordinationService.listCareerAlterationProfessors(params.idCarga),
+      this.coordinationService.listCareerAlterationProfessors(params.idCarga, params.idPeriodoUniversitario),
     defaultValue: [] as ModalityProfessor[],
   });
 
@@ -864,12 +866,15 @@ export class AlterationContractModalityDetail {
 
   private resolveProfessorsParams(): {
     idCarga: number;
+    idPeriodoUniversitario: number;
     modalityIds: number[];
     refreshKey: number;
   } | undefined {
     const modalities = this.sortedContractModalities();
     const idCarga = this.coordination().idCarga;
-    if (!modalities.length || idCarga == null) {
+    const idPeriodoUniversitario = this.coordination().idPeriodoUniversidad;
+
+    if (!modalities.length || idCarga == null || idPeriodoUniversitario == null) {
       return undefined;
     }
 
@@ -880,6 +885,7 @@ export class AlterationContractModalityDetail {
 
     return {
       idCarga,
+      idPeriodoUniversitario,
       modalityIds,
       refreshKey: this.refreshKey(),
     };
@@ -887,13 +893,14 @@ export class AlterationContractModalityDetail {
 
   private loadProfessorsByModality(params: {
     idCarga: number;
+    idPeriodoUniversitario: number;
     modalityIds: number[];
   }): Observable<Record<number, ModalityProfessor[]>> {
     const requests: Observable<ModalityProfessorsEntry>[] = [];
     forNext(params.modalityIds, (id) => {
       requests.push(
         this.coordinationService
-          .listAlterationProfessorsByModality(params.idCarga, id)
+          .listAlterationProfessorsByModality(params.idCarga, id, params.idPeriodoUniversitario)
           .pipe(map((professors) => ({ id, professors }))),
       );
     });

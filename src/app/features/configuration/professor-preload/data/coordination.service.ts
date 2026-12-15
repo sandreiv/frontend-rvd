@@ -279,10 +279,11 @@ export class CoordinationService {
   listAlterationProfessorsByModality(
     idCarga: number,
     idModalidadContratacion: number,
+    idPeriodoUniversitario: number
   ): Observable<ModalityProfessor[]> {
     return this.webRequestService.get<ModalityProfessor[]>(
       `${this.endpoint}/list-alteration-professors-modality`,
-      { idCarga, idModalidadContratacion },
+      { idCarga, idModalidadContratacion, idPeriodoUniversitario },
     );
   }
 
@@ -301,17 +302,18 @@ export class CoordinationService {
   }
 
   /**
-   * Lista  docentes de planta para el módulo de novedades.
+   * Lista docentes de planta para el módulo de novedades.
    *
    * @param idCarga Identificador de la carga.
    * @returns Observable con los docentes de planta disponibles para novedades.
    */
   listCareerAlterationProfessors(
     idCarga: number,
+    idPeriodoUniversitario: number
   ): Observable<ModalityProfessor[]> {
     return this.webRequestService.get<ModalityProfessor[]>(
       `${this.endpoint}/list-career-alteration-professors`,
-      { idCarga },
+      { idCarga, idPeriodoUniversitario },
     );
   }
 
