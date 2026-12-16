@@ -257,6 +257,7 @@ export interface ModalityProfessor {
   onceMeses: string | null;
   horasDeExcepcion: string | null;
   tieneDetalleActividades?: boolean;
+  contratacionVinculado: string | null;
 }
 
 export interface ProfessorEscalafon {

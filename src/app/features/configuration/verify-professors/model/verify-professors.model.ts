@@ -42,6 +42,7 @@ export interface VerifyProfessorItem {
   horasDeExcepcion: string | null;
   tieneCarga?: boolean;
   tieneDetalleActividades?: boolean;
+  contratacionVinculado: string | null;
 }
 
 export interface VerifyProfessorsFilter {
@@ -167,6 +168,7 @@ export function toModalityProfessor(
     onceMeses: item.onceMeses,
     horasDeExcepcion: item.horasDeExcepcion,
     tieneDetalleActividades: item.tieneDetalleActividades,
+    contratacionVinculado: item.contratacionVinculado,
   };
 }
 

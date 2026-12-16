@@ -39,6 +39,7 @@ export function mapProfessorSearchToModalityProfessor(
     semanas: null,
     onceMeses: null,
     horasDeExcepcion: null,
+    contratacionVinculado: null,
   };
 }
 
