@@ -223,23 +223,6 @@ export class AlterationContractModalityDetail {
     this.sortContractModalities(this.contractModalities()),
   );
 
-  readonly careerProfessorsResource = rxResource({
-    params: () => {
-      const idCarga = this.coordination().idCarga;
-      if (idCarga == null) {
-        return undefined;
-      }
-      return { idCarga, refreshKey: this.refreshKey() };
-    },
-    stream: ({ params }) =>
-      this.coordinationService.listCareerAlterationProfessors(params.idCarga),
-    defaultValue: [] as ModalityProfessor[],
-  });
-
-  readonly careerProfessors = computed(() =>
-    this.careerProfessorsResource.value(),
-  );
-
   readonly modalityProfessorsResource = rxResource({
     params: () => this.resolveProfessorsParams(),
     stream: ({ params }) => this.loadProfessorsByModality(params),
@@ -251,9 +234,6 @@ export class AlterationContractModalityDetail {
   );
 
   readonly modalityProfessors = computed<ModalityProfessor[]>(() => {
-    if (this.isCareerTabSelected()) {
-      return this.careerProfessors();
-    }
     const selectedId = this.selectedContractModalityId();
     if (selectedId == null) {
       return [];
@@ -286,29 +266,15 @@ export class AlterationContractModalityDetail {
     forNext(this.sortedContractModalities(), (modality) => {
       tabs.push(this.toModalityTabItem(modality, professorsByModality));
     });
-    const careerCount = this.careerProfessors().length;
-    if (careerCount > 0) {
-      tabs.push({
-        id: CAREER_PROFESSOR_TAB_ID,
-        label: CAREER_PROFESSOR_TAB_LABEL,
-        badge: `${careerCount}`,
-      });
-    }
+
     return tabs;
   });
 
   readonly hasAnyModality = computed(() => this.modalityTabs().length > 0);
 
-  readonly isCareerTabSelected = computed(
-    () => this.selectedContractModalityId() === CAREER_PROFESSOR_TAB_ID,
-  );
-
   readonly isCargaEnAvalDesarrollo = computed(() => (this.coordination().estadoCarga === 'AVAL DESARROLLO'));
 
   readonly selectedContractModality = computed(() => {
-    if (this.isCareerTabSelected()) {
-      return null;
-    }
     const selectedId = Number(this.selectedContractModalityId());
     if (!Number.isFinite(selectedId) || selectedId <= 0) {
       return null;
@@ -433,7 +399,6 @@ export class AlterationContractModalityDetail {
     this.closeAddProfessorModal();
 
     this.modalityProfessorsResource.reload();
-    this.careerProfessorsResource.reload();
 
     this.reloadNoveltyHistory();
 
@@ -702,7 +667,6 @@ export class AlterationContractModalityDetail {
 
   onNoveltyReviewChanged(): void {
     this.modalityProfessorsResource.reload();
-    this.careerProfessorsResource.reload();
 
     this.reloadNoveltyHistory();
 
@@ -711,7 +675,6 @@ export class AlterationContractModalityDetail {
 
   onNoveltySaved(): void {
     this.modalityProfessorsResource.reload();
-    this.careerProfessorsResource.reload();
 
     this.reloadNoveltyHistory();
 
@@ -852,12 +815,15 @@ export class AlterationContractModalityDetail {
 
   private resolveProfessorsParams(): {
     idCarga: number;
+    idPeriodoUniversitario: number;
     modalityIds: number[];
     refreshKey: number;
   } | undefined {
     const modalities = this.sortedContractModalities();
     const idCarga = this.coordination().idCarga;
-    if (!modalities.length || idCarga == null) {
+    const idPeriodoUniversitario = this.coordination().idPeriodoUniversidad;
+
+    if (!modalities.length || idCarga == null || idPeriodoUniversitario == null) {
       return undefined;
     }
 
@@ -868,6 +834,7 @@ export class AlterationContractModalityDetail {
 
     return {
       idCarga,
+      idPeriodoUniversitario,
       modalityIds,
       refreshKey: this.refreshKey(),
     };
@@ -875,13 +842,14 @@ export class AlterationContractModalityDetail {
 
   private loadProfessorsByModality(params: {
     idCarga: number;
+    idPeriodoUniversitario: number;
     modalityIds: number[];
   }): Observable<Record<number, ModalityProfessor[]>> {
     const requests: Observable<ModalityProfessorsEntry>[] = [];
     forNext(params.modalityIds, (id) => {
       requests.push(
         this.coordinationService
-          .listAlterationProfessorsByModality(params.idCarga, id)
+          .listApprovedProfessorsForOtroSi(params.idCarga, id, params.idPeriodoUniversitario)
           .pipe(map((professors) => ({ id, professors }))),
       );
     });
@@ -988,63 +956,6 @@ export class AlterationContractModalityDetail {
     this.noveltyHistoryRefreshKey.update(
       (value) => value + 1,
     );
-  }
-
-  confirmDeleteProfessor(): void {
-    if (this.isRequestingDeleteProfessor()) {
-      return;
-    }
-
-    const professor = this.deleteProfessorTarget();
-    const idCargaDocente = professor?.idCargaDocente;
-    const idModalidadContratacion = this.isCareerTabSelected()
-      ? null
-      : professor?.idModalidadContratacion;
-
-    if (idCargaDocente == null) {
-      return;
-    }
-
-    if (!this.isCareerTabSelected() && idModalidadContratacion == null) {
-      return;
-    }
-
-    this.isRequestingDeleteProfessor.set(true);
-
-      this.coordinationService.getDeleteNovelties(idModalidadContratacion)
-      .pipe(
-        map((novelties) =>
-          novelties.find(
-            (novelty) => novelty.componente === 'delete-professor',
-          ),
-        ),
-        switchMap((novelty) => {
-          if (!novelty) {
-            throw new Error(
-              'No se encontró la novedad configurada para eliminar docente.',
-            );
-          }
-
-          return this.coordinationService.requestDeleteProfessor({
-            idCargaDocente,
-            idNovedad: novelty.id,
-          });
-        }),
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() =>
-          this.isRequestingDeleteProfessor.set(false)
-        ),
-      )
-      .subscribe({
-        next: () => {
-          this.isDeleteProfessorModalOpen.set(false);
-          this.deleteProfessorTarget.set(null);
-          this.modalityProfessorsResource.reload();
-          this.careerProfessorsResource.reload();
-          this.reloadNoveltyHistory();
-          void this.refreshBudget();
-        },
-      });
   }
 
   isRejectedNovelty(

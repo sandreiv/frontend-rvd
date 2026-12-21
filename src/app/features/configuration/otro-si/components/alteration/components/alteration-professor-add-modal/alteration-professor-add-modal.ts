@@ -671,55 +671,7 @@ export class ProfessorAddModal {
 
 
   onSubmit(): void {
-    if (!this.canSubmitProfessor()) {
-      return;
-    }
-    if (this.isSaving()) {
-      return;
-    }
-
-    const form = this.professorForm();
-    const payload = this.buildPayload();
-    const modalityId = this.contractModality()?.id;
-    if (modalityId == null) {
-      return;
-    }
-
-    if (form.invalid || !payload) {
-      form.markAllAsTouched();
-      return;
-    }
-
-    this.isSaving.set(true);
-    this.coordinationService.getSaveNovelties(modalityId)
-      .pipe(
-        map((novelties) => novelties.find(
-          (novelty) => novelty.componente === 'add-professor')
-        ),
-        switchMap((novelty) => {
-          if (!novelty) {
-            throw new Error(
-              'No se encontró la novedad configurada para agregar docente.',
-            );
-          }
-
-          return this.coordinationService.addNoveltyProfessor({
-            cargaDocente: payload,
-            idNovedad: novelty.id
-          });
-        }),
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() =>
-          this.isSaving.set(false)
-        ),
-      )
-      .subscribe({
-        next: () => {
-          this.isSaving.set(false);
-          this.saved.emit();
-          this.close.emit();
-        }
-      });
+    
   }
 
   private buildPayload(): AddProfessorRequest | null {

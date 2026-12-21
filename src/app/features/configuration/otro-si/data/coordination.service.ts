@@ -202,31 +202,21 @@ export class OtroSiCoordinationService {
   }
 
   /**
-   * Lista  docentes de planta de la coordinación dueña de la carga.
-   * La fila de CARGADOCENTE, si existe, no tiene modalidad de contratación.
+   * Lista los docentes de una carga según la modalidad de contratacion para la sección de Otro Si.
    *
    * @param idCarga Identificador de la carga.
-   * @returns Observable con los docentes de planta de la coordinación.
+   * @param idModalidadContratacion Identificador de la modalidad.
+   * @param idPeriodoUniversitario Identificador del periodo universitario.
+   * @returns Observable con los docentes disponibles para gestión de Otro Si.
    */
-  listCareerProfessorLoads(idCarga: number): Observable<ModalityProfessor[]> {
-    return this.webRequestService.get<ModalityProfessor[]>(
-      `${this.endpoint}/list-career-professor-loads`,
-      { idCarga },
-    );
-  }
-
-  /**
-   * Lista  docentes de planta para el módulo de novedades.
-   *
-   * @param idCarga Identificador de la carga.
-   * @returns Observable con los docentes de planta disponibles para novedades.
-   */
-  listCareerAlterationProfessors(
+  listApprovedProfessorsForOtroSi(
     idCarga: number,
+    idModalidadContratacion: number,
+    idPeriodoUniversitario: number
   ): Observable<ModalityProfessor[]> {
     return this.webRequestService.get<ModalityProfessor[]>(
-      `${this.endpoint}/list-career-alteration-professors`,
-      { idCarga },
+      `${this.endpoint}/list-approved-professors-for-otro-si`,
+      { idCarga, idModalidadContratacion, idPeriodoUniversitario },
     );
   }
 
@@ -863,45 +853,11 @@ export class OtroSiCoordinationService {
     );
   }
 
-  /**
-   * Consulta las novedades configuradas con acción ELIMINAR.
-   * Sin modalidad, el backend devuelve las novedades de planta.
-   *
-   * @param idModalidadContratacion Identificador de cátedra o TCO. Se omite para planta.
-   * @returns Observable con las novedades de eliminación disponibles.
-  */
-  getDeleteNovelties(
-    idModalidadContratacion?: number | null,
-  ): Observable<NoveltiesItem[]> {
-    return this.webRequestService.get<NoveltiesItem[]>(
-      `${this.endpoint}/list-novelties`,
-      this.buildNoveltiesQuery('ELIMINAR', idModalidadContratacion),
-    );
-  }
-
-  /**
-   * Consulta las novedades configuradas con acción GUARDAR.
-   *
-   * @param idModalidadContratacion Identificador de la modalidad.
-   * @returns Observable con las novedades de creación disponibles.
-  */
-
-  getSaveNovelties(idModalidadContratacion: number): Observable<NoveltiesItem[]> {
-    return this.webRequestService.get<NoveltiesItem[]>(
-      `${this.endpoint}/list-novelties`,
-      this.buildNoveltiesQuery('GUARDAR', idModalidadContratacion),
-    );
-  }
-
   private buildNoveltiesQuery(
     accion: string,
     idModalidadContratacion?: number | null,
   ): Record<string, string> {
-    const params: Record<string, string> = { accion };
-    if (idModalidadContratacion != null) {
-      params['idModalidadContratacion'] = String(idModalidadContratacion);
-    }
-    return params;
+    return { accion, idModalidadContratacion: String(idModalidadContratacion) };
   }
 
 

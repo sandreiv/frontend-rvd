@@ -216,11 +216,11 @@
           <p
             class="mt-4 rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center text-sm text-gray-500 dark:border-white/10 dark:text-gray-400"
           >
-            No hay docentes de
+            No hay docentes validos de
             <span class="font-medium text-gray-700 dark:text-gray-300">
               {{ selectedModalityLabel() }}
             </span>
-            para esta coordinación.
+            para realizar otro si en esta coordinación.
           </p>
         }
       }
@@ -268,7 +268,6 @@
   [professor]="summaryProfessor()"
   [coordination]="coordination()"
   [contractModality]="selectedContractModality()"
-  [isCareerProfessor]="isCareerTabSelected()"
   (close)="closeSummaryModal()"
   (reviewChanged)="onNoveltyReviewChanged()"
 />
@@ -283,20 +282,4 @@
   [downloadDisabled]="noveltyPdfLoading()"
   (close)="closeNoveltyPdfPreview()"
   (download)="downloadNoveltyPdfPreview()"
-/>
-
-<app-new-modal
-  [isOpen]="isDeleteProfessorModalOpen()"
-  title="Solicitar eliminación de docente"
-  [message]="deleteProfessorMessage()"
-  variant="danger"
-  [buttonText]="
-    isRequestingDeleteProfessor()
-      ? 'Enviando...'
-      : 'Sí, enviar a aprobación'
-  "
-  [showCancelButton]="true"
-  cancelButtonText="No, cancelar"
-  (confirm)="confirmDeleteProfessor()"
-  (close)="closeDeleteProfessorModal()"
 />

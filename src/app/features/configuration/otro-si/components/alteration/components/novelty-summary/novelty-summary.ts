@@ -60,7 +60,6 @@ export class NoveltySummary {
   professor = input<ModalityProfessor | null>(null);
   coordination = input<CoordinationItem | null>(null);
   contractModality = input<CoordinationContractModality | null>(null);
-  isCareerProfessor = input(false);
   close = output<void>();
   reviewChanged = output<void>();
 
@@ -79,15 +78,7 @@ export class NoveltySummary {
 
   readonly sections = NOVELTY_SUMMARY_SECTIONS;
 
-  readonly visibleSections = computed(() =>
-    this.sections.filter(
-      (section) =>
-        !(
-          this.isCareerProfessor() &&
-          section.id === 'valores-contratacion'
-        ),
-    ),
-  );
+  readonly visibleSections = computed(() => this.sections);
 
   readonly expandedSections = signal(
     createInitialNoveltyExpandedSections(),
@@ -117,9 +108,6 @@ export class NoveltySummary {
   });
 
   readonly modalityLabel = computed(() => {
-    if (this.isCareerProfessor()) {
-      return CAREER_PROFESSOR_TAB_LABEL;
-    }
     return this.contractModality()?.nombre ?? '-';
   });
 
