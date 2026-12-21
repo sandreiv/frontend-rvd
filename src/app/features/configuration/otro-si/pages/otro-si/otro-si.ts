@@ -119,7 +119,11 @@ export class OtroSi implements OnInit {
     ];
   });
 
-  readonly coordinations = computed(() => this.coordinationsResource.value());
+  readonly coordinations = computed(() =>
+    this.coordinationsResource.value().filter(
+      (coordination) => isAvalDesarrolloCarga(coordination.estadoCarga),
+    ),
+  );
 
   readonly isLoadingPreloadCalls = computed(() =>
     this.activePreloadCallsResource.isLoading(),
@@ -137,7 +141,7 @@ export class OtroSi implements OnInit {
 
   readonly tableEmptyMessage = computed(() => {
     if (this.hasAppliedFilter()) {
-      return 'No hay coordinaciones para mostrar.';
+      return 'No hay coordinaciones con estado de carga Aval desarrollo.';
     }
 
     if (!this.selectedPeriodId()) {
