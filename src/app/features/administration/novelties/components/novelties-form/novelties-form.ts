@@ -141,31 +141,36 @@ export class NoveltiesForm implements OnChanges {
       accion:
         raw.accion as NoveltyAction,
       componente: raw.componente,
-      forPlanta: raw.forPlanta ? '1' : '0',
+      forPlanta: !raw.forOtrosi && raw.forPlanta ? '1' : '0',
       forOtrosi: raw.forOtrosi ? '1' : '0',
     });
   }
 
   private patchForm(): void {
     const item = this.novelty();
+    const forOtrosi = this.isFlagEnabled(item?.forOtrosi);
 
     this.form.reset({
       tipo: item?.tipo ?? '',
-      descripcion:
-        item?.descripcion ?? '',
+      descripcion: item?.descripcion ?? '',
       accion:
         item?.accion != null
-          ? String(item.accion)
-              .toUpperCase()
+          ? String(item.accion).toUpperCase()
           : '',
       componente: item?.componente ?? null,
-      forPlanta: this.isFlagEnabled(item?.forPlanta),
-      forOtrosi: this.isFlagEnabled(item?.forOtrosi)
+      forPlanta: forOtrosi
+        ? false
+        : this.isFlagEnabled(item?.forPlanta),
+      forOtrosi: forOtrosi,
     });
+
+    this.syncForPlanta(forOtrosi);
   }
 
   onForOtrosiChange(checked: boolean): void {
     this.form.controls.forOtrosi.setValue(checked);
+
+    this.syncForPlanta(checked);
 
     const options = checked
       ? OTROSI_COMPONENT_OPTIONS
@@ -178,6 +183,17 @@ export class NoveltiesForm implements OnChanges {
       !options.some((option) => option.value === componente)
     ) {
       this.form.controls.componente.setValue(null);
+    }
+  }
+
+  private syncForPlanta(forOtrosi: boolean): void {
+    const forPlantaControl = this.form.controls.forPlanta;
+
+    if (forOtrosi) {
+      forPlantaControl.setValue(false);
+      forPlantaControl.disable();
+    } else {
+      forPlantaControl.enable();
     }
   }
 

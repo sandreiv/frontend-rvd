@@ -112,7 +112,14 @@
   </div>
 
   <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
-    <div class="rounded-lg border border-gray-100 p-3 dark:border-white/10">
+    <div
+      class="rounded-lg border border-gray-100 p-3 transition-colors dark:border-white/10"
+      [class]="
+        form.controls.forOtrosi.value
+          ? 'bg-gray-50 dark:bg-white/5'
+          : ''
+      "
+    >
       <div class="mb-2">
         <h5 class="text-sm font-semibold text-gray-900 dark:text-white">
           Novedad para docentes Planta
@@ -126,6 +133,7 @@
       <app-checkbox
         label="Novedad para docentes Planta"
         [checked]="form.controls.forPlanta.value"
+        [disabled]="form.controls.forPlanta.disabled"
         (checkedChange)="form.controls.forPlanta.setValue($event)"
       />
     </div>
