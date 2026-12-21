@@ -5,8 +5,10 @@ import {
   OnChanges,
   Output,
   SimpleChanges,
+  computed,
   input,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
   FormControl,
   FormGroup,
@@ -21,21 +23,23 @@ import {
   Select,
 } from '../../../../../shared/components/form/select/select';
 import {
+  AdministrationComponentKey,
   NOVELTY_ACTION_OPTIONS,
   NOVELTY_COMPONENT_OPTIONS,
+  OTROSI_COMPONENT_OPTIONS,
   NoveltyAction,
   NoveltyFormData,
   NoveltyItem,
 } from '../../model/novelties.model';
 import { Checkbox } from '../../../../../shared/components/form/input/checkbox';
-import { NoveltyComponentKey } from '../../../../configuration/professor-preload/model/novelties.model';
 
 type NoveltyFormGroup = FormGroup<{
   tipo: FormControl<string>;
   descripcion: FormControl<string>;
   accion: FormControl<string>;
-  componente: FormControl<NoveltyComponentKey | null>;
+  componente: FormControl<AdministrationComponentKey | null>;
   forPlanta: FormControl<boolean>;
+  forOtrosi: FormControl<boolean>;
 }>;
 
 @Component({
@@ -64,8 +68,6 @@ export class NoveltiesForm implements OnChanges {
 
   readonly actionOptions: Option[] = NOVELTY_ACTION_OPTIONS;
 
-  readonly componentOptions: Option[] = NOVELTY_COMPONENT_OPTIONS;
-
   readonly form: NoveltyFormGroup =
     new FormGroup({
       tipo: new FormControl('', {
@@ -89,12 +91,27 @@ export class NoveltiesForm implements OnChanges {
         validators: [Validators.required],
       }),
 
-      componente: new FormControl<NoveltyComponentKey|null>(null),
+      componente: new FormControl<AdministrationComponentKey | null>(null),
 
       forPlanta: new FormControl(false, {
         nonNullable: true,
       }),
+
+      forOtrosi: new FormControl(false, {
+        nonNullable: true,
+      }),
     });
+
+  private readonly forOtrosiValue = toSignal(
+    this.form.controls.forOtrosi.valueChanges,
+    { initialValue: false },
+  );
+
+  readonly componentOptions = computed<Option[]>(() =>
+    this.forOtrosiValue()
+      ? OTROSI_COMPONENT_OPTIONS
+      : NOVELTY_COMPONENT_OPTIONS,
+  );
 
   ngOnChanges(
     changes: SimpleChanges,
@@ -125,6 +142,7 @@ export class NoveltiesForm implements OnChanges {
         raw.accion as NoveltyAction,
       componente: raw.componente,
       forPlanta: raw.forPlanta ? '1' : '0',
+      forOtrosi: raw.forOtrosi ? '1' : '0',
     });
   }
 
@@ -141,11 +159,31 @@ export class NoveltiesForm implements OnChanges {
               .toUpperCase()
           : '',
       componente: item?.componente ?? null,
-      forPlanta: this.isPlantaEnabled(item?.forPlanta)
+      forPlanta: this.isFlagEnabled(item?.forPlanta),
+      forOtrosi: this.isFlagEnabled(item?.forOtrosi)
     });
   }
 
-  private isPlantaEnabled(value: NoveltyItem['forPlanta'] | undefined): boolean {
+  onForOtrosiChange(checked: boolean): void {
+    this.form.controls.forOtrosi.setValue(checked);
+
+    const options = checked
+      ? OTROSI_COMPONENT_OPTIONS
+      : NOVELTY_COMPONENT_OPTIONS;
+
+    const componente = this.form.controls.componente.value;
+
+    if (
+      componente != null &&
+      !options.some((option) => option.value === componente)
+    ) {
+      this.form.controls.componente.setValue(null);
+    }
+  }
+
+  private isFlagEnabled(
+    value: NoveltyItem['forPlanta'] | undefined,
+  ): boolean {
     if (value == null || value === '') {
       return false;
     }

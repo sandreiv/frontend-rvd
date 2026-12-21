@@ -1,5 +1,14 @@
 import { NoveltyComponentKey } from "../../../configuration/professor-preload/model/novelties.model";
 
+export type OtrosiComponentKey =
+  | 'otrosi-change-value'
+  | 'otrosi-change-date'
+  | 'otrosi-change-subject';
+
+export type AdministrationComponentKey =
+  | NoveltyComponentKey
+  | OtrosiComponentKey;
+
 export type NoveltyAction =
   | 'ACTUALIZAR'
   | 'ELIMINAR'
@@ -10,16 +19,18 @@ export interface NoveltyItem {
   tipo: string;
   descripcion: string;
   accion: NoveltyAction | string;
-  componente: NoveltyComponentKey | null;
+  componente: AdministrationComponentKey | null;
   forPlanta: '1' | '0' | string | null;
+  forOtrosi: '1' | '0' | string | null;
 }
 
 export interface NoveltyFormData {
   tipo: string;
   descripcion: string;
   accion: NoveltyAction;
-  componente: NoveltyComponentKey | null;
+  componente: AdministrationComponentKey | null;
   forPlanta: '1' | '0';
+  forOtrosi: '1' | '0';
 }
 
 export interface DeleteBulkNoveltiesRequest {
@@ -42,7 +53,7 @@ export const NOVELTY_ACTION_OPTIONS = [
 ];
 
 export interface NoveltyComponentOption {
-  value: NoveltyComponentKey;
+  value: AdministrationComponentKey;
   label: string;
 }
 
@@ -70,5 +81,20 @@ export const NOVELTY_COMPONENT_OPTIONS: NoveltyComponentOption[] = [
   {
     value: 'change-project-activities',
     label: 'Cambio en actividades indirectas y proyectos',
+  },
+];
+
+export const OTROSI_COMPONENT_OPTIONS: NoveltyComponentOption[] = [
+  {
+    value: 'otrosi-change-value',
+    label: 'Otrosí cambio de valores',
+  },
+  {
+    value: 'otrosi-change-date',
+    label: 'Otrosí cambio de fecha',
+  },
+  {
+    value: 'otrosi-change-subject',
+    label: 'Otrosí cambio de asignatura',
   },
 ]
