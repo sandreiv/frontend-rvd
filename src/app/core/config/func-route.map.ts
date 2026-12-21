@@ -30,10 +30,14 @@ export const FUNC_ROUTE_MAP: Record<string, FuncRouteItem> = {
     path: '/rvd/verificar-docentes',
     icon: 'check'
   },
-  '06':{
+  '06': {
     path: '/rvd/convocatoria-contratacion',
-    icon: 'hiringCall'
-  }
+    icon: 'hiringCall',
+  },
+  '07': {
+    path: '/rvd/otro-si',
+    icon: 'documentEdit',
+  },
 };
 
 export const PRELOAD_FUNC = {
